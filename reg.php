@@ -36,7 +36,9 @@
             $queryReg->bindValue("role", $role, PDO::PARAM_STR);
             $queryReg->execute();
 
-            $msg = "Sikeres regisztráció! Most már <a href='login_student.php' style='color:#38bdf8;'>bejelentkezhetsz</a>.";
+            $loginUrl = ($role === 'teacher') ? 'login_teacher.php' : 'login_student.php';
+            $safeUrl = htmlspecialchars($loginUrl, ENT_QUOTES, 'UTF-8');
+            $msg = "Sikeres regisztráció! Most már <a href='{$safeUrl}' style='color:#38bdf8;'>bejelentkezhetsz</a>.";
         } 
         catch (UserException $e){
             $error = "Regisztrációs hiba: {$e->getMessage()}";
@@ -56,107 +58,62 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Regisztráció</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background-color: #f4f4f9;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            height: 100vh;
-            margin: 0;
-        }
-        form {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
-            width: 320px;
-        }
-        label, input[type=submit] {
-            display: block;
-            margin-top: 10px;
-            width: 100%;
-        }
-        input[type=text], input[type=password], input[type=email] {
-            width: 100%;
-            padding: 8px;
-            margin-top: 4px;
-            box-sizing: border-box;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-        }
-        .error, .msg {
-            margin-bottom: 15px;
-            border-radius: 6px;
-            padding: 12px;
-            width: 340px;
-            text-align: center;
-            box-sizing: border-box;
-        }
-        .error {
-            background-color: #ffe6e6;
-            color: #cc0000;
-            border: 1px solid #ff9999;
-        }
-        .msg {
-            background-color: #e6ffed;
-            color: #006622;
-            border: 1px solid #99ffbb;
-        }
-        .radio-group {
-            display: flex;
-            gap: 15px;
-            margin-top: 8px;
-        }
-        .radio-group label {
-            display: inline;
-            width: auto;
-            font-weight: normal;
-        }
-        .link-text {
-            text-align: center;
-            margin-top: 15px;
-            font-size: 14px;
-        }
-    </style>
+    <link rel="stylesheet" href="css/reg.css">
 </head>
 <body>
+    <main class="auth-container">
+        <section class="auth-panel">
+            <h1>Regisztráció</h1>
 
-    <?= !empty($error) ? "<p class=\"error\">$error</p>\n" : ""; ?>
-    <?= !empty($msg) ? "<p class=\"msg\">$msg</p>\n" : ""; ?>
+            <?= !empty($error) ? "<p class=\"error\">$error</p>\n" : ""; ?>
+            <?= !empty($msg) ? "<p class=\"msg\">$msg</p>\n" : ""; ?>
 
-    <form action="<?= htmlspecialchars($_SERVER["PHP_SELF"])?>" method="post">
-        <fieldset>
-            <legend>Regisztráció</legend>
-            
-            <label for="usernameReg">Felhasználónév</label>
-            <input type="text" name="username" id="usernameReg" required>
+            <form action="<?= htmlspecialchars($_SERVER["PHP_SELF"])?>" method="post">
+                <fieldset>
+                    <legend>Regisztráció</legend>
 
-            <label for="displayNameReg">Megjelenítendő név</label>
-            <input type="text" name="displayName" id="displayNameReg" required>
+                    <div class="form-group">
+                        <label for="usernameReg">Felhasználónév</label>
+                        <input type="text" name="username" id="usernameReg" required>
+                    </div>
 
-            <label for="emailReg">E-mail cím</label>
-            <input type="email" name="email" id="emailReg" required>
+                    <div class="form-group">
+                        <label for="displayNameReg">Megjelenítendő név</label>
+                        <input type="text" name="displayName" id="displayNameReg" required>
+                    </div>
 
-            <label for="passwordReg">Jelszó</label>
-            <input type="password" name="password" id="passwordReg" required>
+                    <div class="form-group">
+                        <label for="emailReg">E-mail cím</label>
+                        <input type="email" name="email" id="emailReg" required>
+                    </div>
 
-            <label for="password2Reg">Jelszó újra</label>
-            <input type="password" name="password2" id="password2Reg" required>
+                    <div class="form-group">
+                        <label for="passwordReg">Jelszó</label>
+                        <input type="password" name="password" id="passwordReg" required>
+                    </div>
 
-            <label>Regisztráció mint:</label>
-            <div class="radio-group">
-                <label><input type="radio" name="role" value="student" checked> Diák</label>
-                <label><input type="radio" name="role" value="teacher"> Tanár</label>
-            </div>
+                    <div class="form-group">
+                        <label for="password2Reg">Jelszó újra</label>
+                        <input type="password" name="password2" id="password2Reg" required>
+                    </div>
 
-            <input type="submit" value="Regisztráció" name="submitReg">
-        </fieldset>
-        <div class="link-text">
-            Már van fiókod? <a href="login.php">Bejelentkezés</a>
-        </div>
-    </form>
+                    <div class="form-group">
+                        <label>Regisztráció mint:</label>
+                        <div class="radio-group">
+                            <label><input type="radio" name="role" value="student" checked> Diák</label>
+                            <label><input type="radio" name="role" value="teacher"> Tanár</label>
+                        </div>
+                    </div>
+
+                    <div class="form-actions">
+                        <input type="submit" value="Regisztráció" name="submitReg" class="btn">
+                    </div>
+                </fieldset>
+                <div class="auth-footer-links">
+                    Már van fiókod? <a href="login.php">Bejelentkezés</a>
+                </div>
+            </form>
+        </section>
+    </main>
 </body>
 </html>
