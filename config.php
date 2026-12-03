@@ -6,5 +6,5 @@ define("DBNAME", "adatbazis");
 define("DBCHARSET", "utf8");
 define("DBUSER", "root");
 define("DBPASSWORD", "");
-?>
+
 ?>
